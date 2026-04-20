@@ -1,0 +1,19 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+
+# Copy all projects
+COPY ["Hospital.Data/Hospital.Data.csproj", "Hospital.Data/"]
+COPY ["Hospital.Api/Hospital.Api.csproj", "Hospital.Api/"]
+COPY ["Hospital.Tests/Hospital.Tests.csproj", "Hospital.Tests/"]
+COPY ["Hospital.slnx", "./"]
+
+# Restore
+RUN dotnet restore Hospital.slnx
+
+# Copy everything else
+COPY . .
+
+# Run tests
+# We use --filter Category=SystemIntegration to only run the Docker-orchestrated tests
+# Or we can run all tests if we want.
+ENTRYPOINT ["dotnet", "test", "Hospital.Tests/Hospital.Tests.csproj", "--filter", "Category=SystemIntegration", "--logger", "console;verbosity=normal"]
